@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Session | Swasthyas</title>
+  <script src="https://razorpay.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f7f6; color: #1f2937; margin: 0; padding: 20px; }
+    .container { max-width: 760px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .header-bar { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px; margin-bottom: 18px; }
+    .header-bar h2 { color: #0f4c5c; margin: 4px 0 0; }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .home-btn { background: #0f4c5c; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 14.5px; cursor: pointer; font-weight: 600; }
+    .home-btn:hover { background: #0b3945; }
+    .admin-stealth-btn { background: transparent; color: #94a3b8; font-size: 11.5px; font-weight: 500; padding: 2px 6px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; }
+    .admin-stealth-btn:hover { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
+    .test-banner { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 16px; text-align: center; }
+    h1, h3, h4 { color: #0f4c5c; margin-top: 0; }
+    .hidden { display: none; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    button { background: #0f4c5c; color: #fff; border: none; padding: 12px 16px; border-radius: 8px; font-size: 14.5px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #0b3945; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    button.secondary { background: #e5e7eb; color: #1f2937; }
+    button.outline { background: #fff; color: #0f4c5c; border: 1.5px solid #0f4c5c; }
+    button.danger { background: #fee2e2; color: #991b1b; padding: 6px 10px; font-size: 12.5px; }
+    button.sm { padding: 6px 10px; font-size: 12.5px; }
+    input:not([type="checkbox"]), select, textarea { width: 100%; padding: 10px; margin: 5px 0 14px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    label.field-label { display: block; font-weight: 600; font-size: 13.5px; color: #374151; margin-top: 4px; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+    .consent-box { background: #f9fafb; border: 1px solid #e5e7eb; padding: 14px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; margin-bottom: 12px; }
+    .signature-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 14px; border-radius: 8px; margin: 12px 0 16px; }
+    .signature-box input { margin-bottom: 0; font-style: italic; }
+    .slot-btn { display: inline-block; margin: 5px; padding: 9px 14px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .slot-btn.selected { background: #0f4c5c; color: #fff; border-color: #0f4c5c; }
+    .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+    .therapist-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 10px; }
+    .therapist-info-card { flex: 1; min-width: 240px; background: #eff6ff; color: #1e3a8a; padding: 10px 14px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; border: 1px solid #bfdbfe; }
+    .summary-card { background: #f8fafc; border-left: 4px solid #0f4c5c; padding: 14px; margin: 14px 0; border-radius: 6px; line-height: 1.6; }
+    .booking-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; font-size: 13.5px; line-height: 1.5; }
+    .inline-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: #f0fdf4; padding: 12px; border-radius: 8px; border: 1px solid #bbf7d0; margin-bottom: 16px; }
+    .inline-form > div { flex: 1; min-width: 130px; }
+    .inline-form input { margin-bottom: 0; }
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; flex-wrap: wrap; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; }
+    .stat-box strong { display: block; font-size: 18px; color: #0f4c5c; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- TOP HEADER WITH HOME BUTTON ABOVE ADMIN BUTTON -->
+  <div class="header-bar">
+    <h2>Swasthyas Therapy Booking</h2>
+    <div class="header-actions">
+      <button type="button" class="home-btn" onclick="showView('view-menu')">Home</button>
+      <button type="button" class="admin-stealth-btn" onclick="showView('view-admin-login')">Admin</button>
+    </div>
+  </div>
+
+  <!-- TEST MODE INDICATOR BANNER -->
+  <div id="test-mode-banner" class="test-banner hidden">
+    TEST MODE ACTIVE — Razorpay payment is bypassed for testing.
+  </div>
+
+  <!-- STEP 0: INITIAL CHOICE (CLIENT LOGIN & THERAPIST LOGIN ONLY) -->
+  <div id="view-menu">
+    <p>Welcome to Swasthyas. Please select your portal to proceed:</p>
+    <div class="btn-grid">
+      <button onclick="showView('view-client-menu')">Client Login</button>
+      <button class="outline" onclick="showView('view-therapist-login')">Therapist Login</button>
+    </div>
+  </div>
+
+  <!-- CLIENT SUB-MENU: NEW CLIENT, EXISTING CLIENT, RESCHEDULE -->
+  <div id="view-client-menu" class="hidden">
+    <h3>Client Portal</h3>
+    <p>Please choose an option below:</p>
+    <div class="btn-grid" style="margin-bottom: 16px;">
+      <button onclick="showView('view-new-p1')">New Client Booking</button>
+      <button class="secondary" onclick="openExistingLogin('next-credit')">Existing Client (Next Session / Package)</button>
+      <button class="outline" onclick="openExistingLogin('reschedule')">Reschedule Session</button>
+    </div>
+    <button class="secondary" onclick="showView('view-menu')">Back</button>
+  </div>
+
+  <!-- NEW CLIENT PAGE 1: CLIENT TYPE, QUESTIONNAIRE, DESCRIPTIVE CONSENT & SIGNATURE -->
+  <div id="view-new-p1" class="hidden">
+    <h3>Step 1 of 3: Client Details & Consent</h3>
+    <label class="field-label">Who is this session for?</label>
+    <select id="nc-client-type" onchange="toggleClientQuestionnaire()">
+      <option value="Adult">Adult (18+ Years)</option>
+      <option value="Child">Child / Adolescent (Under 18)</option>
+    </select>
+
+    <!-- ADULT QUESTIONNAIRE -->
+    <div id="q-adult">
+      <label class="field-label">Full Name *</label>
+      <input type="text" id="nc-name" placeholder="Enter your full name" required />
+
+      <label class="field-label">Date of Birth *</label>
+      <input type="date" id="nc-dob" required />
+
+      <label class="field-label">Age *</label>
+      <input type="number" id="nc-age" placeholder="Enter your age in years" required />
+
+      <label class="field-label">Gender *</label>
+      <select id="nc-gender">
+        <option value="">-- Select Gender --</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+        <option value="Prefer Not to say">Prefer Not to say</option>
+      </select>
+
+      <label class="field-label">Marital Status *</label>
+      <select id="nc-marital">
+        <option value="">-- Select Marital Status --</option>
+        <option value="Single">Single</option>
+        <option value="Married">Married</option>
+        <option value="Divorced">Divorced</option>
+        <option value="Widowed">Widowed</option>
+        <option value="Separated">Separated</option>
+      </select>
+
+      <label class="field-label">Email Address (for Google Meet link & calendar invite) *</label>
+      <input type="email" id="nc-email" placeholder="name@example.com" required />
+
+      <label class="field-label">10-Digit Phone / WhatsApp Number *</label>
+      <input type="tel" id="nc-phone" placeholder="e.g. 9876543210" required />
+
+      <label class="field-label">Address *</label>
+      <textarea id="nc-address" rows="2" placeholder="Enter your current residential address"></textarea>
+
+      <label class="field-label">Emergency Contact Name *</label>
+      <input type="text" id="nc-emergency-name" placeholder="Enter emergency contact's full name" required />
+
+      <label class="field-label">Emergency Contact Number *</label>
+      <input type="tel" id="nc-emergency-phone" placeholder="Enter emergency contact's 10-digit phone number" required />
+
+      <label class="field-label">Relationship with Emergency Contact *</label>
+      <input type="text" id="nc-emergency-rel" placeholder="e.g. Spouse, Parent, Sibling, Friend" required />
+
+      <label class="field-label">Have you been to therapy before? *</label>
+      <select id="nc-prior-therapy">
+        <option value="">-- Select Option --</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+
+      <label class="field-label">Primary Concerns or Reason for Seeking Therapy *</label>
+      <textarea id="nc-issue" rows="3" placeholder="Briefly describe what you would like support with"></textarea>
+    </div>
+
+    <!-- CHILD QUESTIONNAIRE -->
+    <div id="q-child" class="hidden">
+      <label class="field-label">Child's Full Name *</label>
+      <input type="text" id="c-child-name" placeholder="Enter child's full name" required />
+
+      <label class="field-label">Child's Date of Birth *</label>
+      <input type="date" id="c-dob" required />
+
+      <label class="field-label">Child's Age *</label>
+      <input type="number" id="c-child-age" placeholder="Enter child's age in years" required />
+
+      <label class="field-label">Child's Gender *</label>
+      <select id="c-gender">
+        <option value="">-- Select Gender --</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+        <option value="Prefer Not to say">Prefer Not to say</option>
+      </select>
+
+      <label class="field-label">School & Grade</label>
+      <input type="text" id="c-grade" placeholder="e.g. National Public School, Grade 5" />
+
+      <label class="field-label">Parent / Legal Guardian Full Name & Relation *</label>
+      <input type="text" id="c-parent-name" placeholder="e.g. Rajesh Kumar (Father)" required />
+
+      <label class="field-label">Parent Email Address (for Google Meet link & calendar invite) *</label>
+      <input type="email" id="c-email" placeholder="parent@example.com" required />
+
+      <label class="field-label">Parent 10-Digit Phone / WhatsApp Number *</label>
+      <input type="tel" id="c-phone" placeholder="e.g. 9876543210" required />
+
+      <label class="field-label">Address *</label>
+      <textarea id="c-address" rows="2" placeholder="Enter current residential address"></textarea>
+
+      <label class="field-label">Has the child been to therapy before? *</label>
+      <select id="c-prior-therapy">
+        <option value="">-- Select Option --</option>
+        <option value="Yes">Yes</option>
+        <option value="No">No</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+
+      <label class="field-label">Behavioral, Emotional, or Academic Concerns *</label>
+      <textarea id="c-issue" rows="3" placeholder="Briefly describe concerns regarding the child"></textarea>
+    </div>
+
+    <h4>Demographic & Informed Consent</h4>
+    <div class="consent-box">
+      <strong>Demographic Information Form:</strong> Your personal, age, and emergency contact details are collected strictly for clinical record-keeping, therapeutic planning, and safety compliance.<br><br>
+      <strong>Informed Consent Form:</strong> All therapy sessions at Swasthyas are strictly confidential within legal and safety limits. Each session lasts 60 minutes (IST). Cancellations or rescheduling require at least 24 hours prior notice. For clients under 18, parent or legal guardian consent is mandatory.
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chk-demo" onchange="checkConsent()">
+      <span>I have read and accept the Demographic Information Form</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="chk-consent" onchange="checkConsent()">
+      <span>I have read and accept the Informed Consent Form</span>
+    </label>
+
+    <div class="signature-box">
+      <label class="field-label" style="margin-top:0;">Sign here (Please write your full name) *</label>
+      <input type="text" id="nc-signature" placeholder="Type your full name as digital signature" oninput="checkConsent()" />
+    </div>
+
+    <button id="btn-p1-next" disabled onclick="goToNewPage2()">Next: Session Mode & Therapist</button>
+    <button class="secondary" onclick="showView('view-client-menu')">Back</button>
+  </div>
+
+  <!-- NEW CLIENT PAGE 2: MODE FIRST (FIXED FEE), THERAPIST (LANG/EXP/APPROACH) & DYNAMIC SLOT -->
+  <div id="view-new-p2" class="hidden">
+    <h3>Step 2 of 3: Session Mode & Therapist (IST)</h3>
+
+    <label class="field-label">1. Select Mode of Session</label>
+    <select id="nc-mode" onchange="updateModePricing()">
+      <option value="">-- Choose Online or Offline --</option>
+      <option value="Online">Online (Google Meet)</option>
+      <option value="Offline">Offline (In-Clinic near Budigere Cross)</option>
+    </select>
+
+    <div id="nc-mode-fee-banner" class="badge hidden"></div>
+
+    <div id="nc-therapist-section" class="hidden">
+      <label class="field-label">2. Select Session Package</label>
+      <select id="nc-package" onchange="updateModePricing()">
+        <option value="single">1 Session (Single)</option>
+        <option value="5-pack">5-Session Package</option>
+        <option value="10-pack">10-Session Package</option>
+      </select>
+
+      <label class="field-label">3. Select Therapist</label>
+      <div class="therapist-row">
+        <select id="nc-therapist" style="flex: 1; min-width: 220px;" onchange="onTherapistSelected()">
+          <option value="">-- Select Therapist --</option>
+        </select>
+        <div id="nc-therapist-side" class="therapist-info-card hidden"></div>
+      </div>
+
+      <label class="field-label">4. Preferred Date (IST)</label>
+      <input type="date" id="nc-date" onchange="loadSlots('nc')" />
+      <div id="nc-slots" style="margin-bottom: 16px;"></div>
+    </div>
+
+    <button onclick="goToNewPage3()">Next: Payment</button>
+    <button class="secondary" onclick="showView('view-new-p1')">Back</button>
+  </div>
+
+  <!-- NEW CLIENT PAGE 3: PAYMENT & CONFIRMATION -->
+  <div id="view-new-p3" class="hidden">
+    <h3>Step 3 of 3: Review & Confirm</h3>
+    <div id="nc-summary" class="summary-card"></div>
+    <button id="btn-pay-new" onclick="payAndBookNew()">Proceed to Razorpay Payment</button>
+    <button class="secondary" onclick="showView('view-new-p2')">Back</button>
+  </div>
+
+  <!-- EXISTING CLIENT / RESCHEDULE LOGIN -->
+  <div id="view-existing-login" class="hidden">
+    <h3 id="ex-login-heading">Existing Client Portal</h3>
+    <label class="field-label">Client ID (e.g., SW-123456)</label>
+    <input type="text" id="ex-client-id" placeholder="Enter your Swasthyas Client ID" />
+    <label class="field-label">Registered 10-Digit Phone Number</label>
+    <input type="tel" id="ex-phone" placeholder="Enter registered phone number" />
+    <button onclick="lookupExistingClient()">Find My Profile</button>
+    <button class="secondary" onclick="showView('view-client-menu')">Back</button>
+  </div>
+
+  <!-- EXISTING CLIENT DASHBOARD -->
+  <div id="view-existing-dash" class="hidden">
+    <h3>Welcome Back, <span id="ex-name-display"></span></h3>
+    <div class="summary-card" id="ex-profile-card"></div>
+
+    <label class="field-label">Select Action</label>
+    <select id="ex-action" onchange="toggleExistingOptions()">
+      <option value="reschedule">Reschedule Upcoming Session</option>
+      <option value="next-credit" id="opt-use-credit">Book Next Session (Use Package Credit)</option>
+      <option value="buy-single">Book & Pay for 1 Session</option>
+      <option value="buy-5pack">Book & Pay for 5-Session Package</option>
+      <option value="buy-10pack">Book & Pay for 10-Session Package</option>
+    </select>
+
+    <div id="ex-mode-wrap" class="hidden">
+      <label class="field-label">Select Mode of Session</label>
+      <select id="ex-mode" onchange="updateExistingFeeBanner()">
+        <option value="Online">Online (Google Meet)</option>
+        <option value="Offline">Offline (In-Clinic near Budigere Cross)</option>
+      </select>
+      <div id="ex-fee-banner" class="badge"></div>
+    </div>
+
+    <label class="field-label">Select Date (IST)</label>
+    <input type="date" id="ex-date" onchange="loadSlots('ex')" />
+    <div id="ex-slots" style="margin-bottom: 16px;"></div>
+
+    <button onclick="processExistingBooking()">Confirm Booking</button>
+    <button class="secondary" onclick="showView('view-menu')">Exit</button>
+  </div>
+
+  <!-- THERAPIST LOGIN -->
+  <div id="view-therapist-login" class="hidden">
+    <h3>Therapist Portal Login</h3>
+    <label class="field-label">Therapist Email</label>
+    <input type="email" id="th-email" placeholder="Enter your registered therapist email" />
+    <label class="field-label">Therapist PIN</label>
+    <input type="password" id="th-pin" placeholder="Enter your PIN" />
+    <button onclick="loginTherapist()">Login</button>
+    <button class="secondary" onclick="showView('view-menu')">Back</button>
+  </div>
+
+  <!-- THERAPIST DASHBOARD -->
+  <div id="view-therapist-dash" class="hidden">
+    <h3>Therapist Dashboard: <span id="th-name-display"></span></h3>
+    <div class="summary-card" id="th-meta-card"></div>
+
+    <h4>Add Daily Availability Window (IST)</h4>
+    <div class="inline-form">
+      <div>
+        <label class="field-label">Date</label>
+        <input type="date" id="th-avail-date" />
+      </div>
+      <div>
+        <label class="field-label">Start Time</label>
+        <input type="time" id="th-avail-start" value="10:00" />
+      </div>
+      <div>
+        <label class="field-label">End Time</label>
+        <input type="time" id="th-avail-end" value="14:00" />
+      </div>
+      <div>
+        <button onclick="publishTherapistAvailability()">Publish Slots</button>
+      </div>
+    </div>
+
+    <h4>Client Schedules & Intake Details</h4>
+    <div id="th-bookings-list"></div>
+
+    <button class="secondary" onclick="showView('view-menu')">Logout</button>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="view-admin-login" class="hidden">
+    <h3>Admin Control Access</h3>
+    <label class="field-label">Admin Email</label>
+    <input type="email" id="adm-email" placeholder="Enter admin email" />
+    <label class="field-label">Admin PIN</label>
+    <input type="password" id="adm-pin" placeholder="Enter admin PIN" />
+    <button onclick="loginAdmin()">Access Admin Dashboard</button>
+    <button class="secondary" onclick="showView('view-menu')">Back</button>
+  </div>
+
+  <!-- ADMIN FULL CONTROL DASHBOARD -->
+  <div id="view-admin-dash" class="hidden">
+    <h3>Swasthyas Master Admin Panel</h3>
+
+    <div class="stat-grid" id="adm-stats"></div>
+
+    <div class="tab-bar">
+      <button class="sm" onclick="switchAdminTab('adm-tab-sessions')">All Clients & Sessions</button>
+      <button class="sm outline" onclick="switchAdminTab('adm-tab-therapists')">Manage Therapists</button>
+      <button class="sm outline" onclick="switchAdminTab('adm-tab-docs')">Documents & Records</button>
+    </div>
+
+    <!-- TAB 1: ALL CLIENTS, SESSIONS & INTAKE FORMS -->
+    <div id="adm-tab-sessions">
+      <input type="text" id="adm-search" placeholder="Filter by client name, ID, phone, therapist, or status..." oninput="renderAdminBookings()" />
+      <div id="adm-bookings-list"></div>
+    </div>
+
+    <!-- TAB 2: MANAGE THERAPISTS -->
+    <div id="adm-tab-therapists" class="hidden">
+      <h4>Add or Update Therapist</h4>
+      <div class="summary-card">
+        <label class="field-label">Full Name *</label>
+        <input type="text" id="adm-t-name" placeholder="Dr. Ananya Rao" />
+        <label class="field-label">Google Calendar Email *</label>
+        <input type="email" id="adm-t-email" placeholder="ananya@gmail.com" />
+        <label class="field-label">Languages Spoken *</label>
+        <input type="text" id="adm-t-lang" placeholder="English, Kannada, Hindi" />
+        <label class="field-label">Experience *</label>
+        <input type="text" id="adm-t-exp" placeholder="8+ Years" />
+        <label class="field-label">Therapeutic Approach *</label>
+        <input type="text" id="adm-t-app" placeholder="CBT, Mindfulness, Child Behavioral Therapy" />
+        <label class="field-label">Login PIN *</label>
+        <input type="text" id="adm-t-pin" placeholder="4-digit PIN (e.g. 1234)" />
+        <button onclick="saveAdminTherapist()">Save Therapist</button>
+      </div>
+      <h4>Registered Therapists</h4>
+      <div id="adm-therapists-list"></div>
+    </div>
+
+    <!-- TAB 3: DOCUMENTS, CONSENT TEXT & DATABASE -->
+    <div id="adm-tab-docs" class="hidden">
+      <h4>Master Database & Consent Records</h4>
+      <div class="summary-card">
+        <p><strong>Master Google Sheet (All Clients, Payments, Intake JSON & Therapists):</strong><br>
+        <a id="adm-sheet-link" href="#" target="_blank" style="color:#0f4c5c; font-weight:600;">Open Master Google Sheet ↗</a></p>
+        <p><strong>Current Clinic Pricing (Configured in Apps Script):</strong><br>
+        <span id="adm-pricing-info"></span></p>
+      </div>
+      <h4>Active Client Consent & Demographic Policy Text</h4>
+      <div class="consent-box">
+        <strong>Demographic Information Form:</strong> Personal, age, and emergency contact details are collected strictly for clinical record-keeping, therapeutic planning, and safety compliance.<br><br>
+        <strong>Informed Consent Form:</strong> All therapy sessions at Swasthyas are strictly confidential within legal and safety limits. Each session lasts 60 minutes (IST). Cancellations or rescheduling require at least 24 hours prior notice. For clients under 18, parent or legal guardian consent is mandatory.<br><br>
+        <em>Note: Every client's acceptance timestamp, digital signature, intake responses, and Payment ID are logged in the "Bookings" tab under DetailsJSON.</em>
+      </div>
+    </div>
+
+    <br>
+    <button class="secondary" onclick="showView('view-menu')">Logout Admin</button>
+  </div>
+
+  <!-- FINAL RECEIPT -->
+  <div id="view-receipt" class="hidden">
+    <h3>Booking Confirmed!</h3>
+    <div class="summary-card" id="receipt-details"></div>
+    <button onclick="location.reload()">Done</button>
+  </div>
+</div>
+
+<script>
+  const CONFIG = {
+    APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwBmGRVfHiyG_80f26GPpuJta475VXV5lmPwUQOn4vQbK_u-mNP_4gWy1p-99pq5oF4KQ/exec",
+    RAZORPAY_KEY_ID: "YOUR_RAZORPAY_KEY_ID",
+    MAX_THERAPISTS_DISPLAYED: 10,
+    TEST_MODE: true // Set to false once Razorpay live/test keys are added
+  };
+
+  let clinicConfig = {
+    onlineSingleFee: 1000,
+    online5PackFee: 4500,
+    online10PackFee: 8500,
+    offlineSingleFee: 1500,
+    offline5PackFee: 7000,
+    offline10PackFee: 13000
+  };
+
+  let allTherapists = [];
+  let selectedSlot = null;
+  let existingClientData = null;
+  let preferredExistingAction = "next-credit";
+  let loggedInTherapist = null;
+  let adminData = null;
+
+  window.onload = async () => {
+    if (CONFIG.TEST_MODE) {
+      document.getElementById("test-mode-banner").classList.remove("hidden");
+      document.getElementById("btn-pay-new").textContent = "Confirm & Book Session (Test Mode — No Payment)";
+    }
+
+    const today = new Date().toISOString().split("T")[0];
+    ["nc-date", "ex-date", "th-avail-date"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.min = today;
+    });
+
+    try {
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getTherapists`);
+      const payload = await res.json();
+      const rawList = Array.isArray(payload) ? payload : (payload.therapists || []);
+      if (payload && payload.config) clinicConfig = payload.config;
+      allTherapists = rawList.slice(0, CONFIG.MAX_THERAPISTS_DISPLAYED);
+
+      const sel = document.getElementById("nc-therapist");
+      sel.innerHTML = '<option value="">-- Select Therapist --</option>';
+      allTherapists.forEach((t, idx) => {
+        const opt = document.createElement("option");
+        opt.value = (t.email || "").trim();
+        opt.textContent = t.name;
+        opt.dataset.idx = idx;
+        opt.dataset.languages = t.languages || t.Languages || "";
+        opt.dataset.experience = t.experience || t.Experience || "";
+        opt.dataset.approach = t.approach || t.Approach || "";
+        sel.appendChild(opt);
+      });
+    } catch (e) {
+      console.error("Failed to load therapists:", e);
+    }
+  };
+
+  function showView(id) {
+    document.querySelectorAll(".container > div:not(.header-bar):not(.test-banner)").forEach(div => div.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    selectedSlot = null;
+  }
+
+  function openExistingLogin(defaultAction) {
+    preferredExistingAction = defaultAction;
+    document.getElementById("ex-login-heading").textContent =
+      defaultAction === "reschedule" ? "Reschedule Your Session" : "Existing Client Portal";
+    showView("view-existing-login");
+  }
+
+  function toggleClientQuestionnaire() {
+    const isChild = document.getElementById("nc-client-type").value === "Child";
+    document.getElementById("q-adult").classList.toggle("hidden", isChild);
+    document.getElementById("q-child").classList.toggle("hidden", !isChild);
+  }
+
+  function checkConsent() {
+    const demoOk = document.getElementById("chk-demo").checked;
+    const consentOk = document.getElementById("chk-consent").checked;
+    const sigOk = document.getElementById("nc-signature").value.trim().length > 0;
+    document.getElementById("btn-p1-next").disabled = !(demoOk && consentOk && sigOk);
+  }
+
+  function goToNewPage2() {
+    const isChild = document.getElementById("nc-client-type").value === "Child";
+    if (!isChild) {
+      if (
+        !document.getElementById("nc-name").value.trim() ||
+        !document.getElementById("nc-dob").value ||
+        !document.getElementById("nc-age").value ||
+        !document.getElementById("nc-gender").value ||
+        !document.getElementById("nc-marital").value ||
+        !document.getElementById("nc-email").value.trim() ||
+        !document.getElementById("nc-phone").value.trim() ||
+        !document.getElementById("nc-address").value.trim() ||
+        !document.getElementById("nc-emergency-name").value.trim() ||
+        !document.getElementById("nc-emergency-phone").value.trim() ||
+        !document.getElementById("nc-emergency-rel").value.trim() ||
+        !document.getElementById("nc-prior-therapy").value
+      ) {
+        return alert("Please fill in all required demographic and emergency contact fields.");
+      }
+    } else {
+      if (
+        !document.getElementById("c-child-name").value.trim() ||
+        !document.getElementById("c-dob").value ||
+        !document.getElementById("c-child-age").value ||
+        !document.getElementById("c-gender").value ||
+        !document.getElementById("c-parent-name").value.trim() ||
+        !document.getElementById("c-email").value.trim() ||
+        !document.getElementById("c-phone").value.trim() ||
+        !document.getElementById("c-address").value.trim() ||
+        !document.getElementById("c-prior-therapy").value
+      ) {
+        return alert("Please fill in all required child and parent demographic fields.");
+      }
+    }
+    if (!document.getElementById("nc-signature").value.trim()) {
+      return alert("Please enter your full name in the 'Sign here' field.");
+    }
+    showView("view-new-p2");
+  }
+
+  function getSelectedTherapist() {
+    const sel = document.getElementById("nc-therapist");
+    if (!sel.value) return null;
+    const opt = sel.options[sel.selectedIndex];
+    const idx = opt && opt.dataset.idx !== undefined ? Number(opt.dataset.idx) : -1;
+    if (idx >= 0 && allTherapists[idx]) return allTherapists[idx];
+    return allTherapists.find(t => (t.email || "").trim().toLowerCase() === sel.value.trim().toLowerCase()) || null;
+  }
+
+  function getModeDisplay(mode) {
+    return mode === "Offline" ? "Offline (In-Clinic near Budigere Cross)" : "Online (Google Meet)";
+  }
+
+  function getPackageLabel(pkg) {
+    if (pkg === "10-pack") return "10-Session Package";
+    if (pkg === "5-pack") return "5-Session Package";
+    return "1 Session";
+  }
+
+  function getModeFee(mode, pkg) {
+    if (!mode) return 0;
+    if (mode === "Online") {
+      if (pkg === "10-pack") return clinicConfig.online10PackFee;
+      if (pkg === "5-pack") return clinicConfig.online5PackFee;
+      return clinicConfig.onlineSingleFee;
+    } else {
+      if (pkg === "10-pack") return clinicConfig.offline10PackFee;
+      if (pkg === "5-pack") return clinicConfig.offline5PackFee;
+      return clinicConfig.offlineSingleFee;
+    }
+  }
+
+  function updateModePricing() {
+    const mode = document.getElementById("nc-mode").value;
+    const pkg = document.getElementById("nc-package").value;
+    const banner = document.getElementById("nc-mode-fee-banner");
+    const section = document.getElementById("nc-therapist-section");
+
+    if (!mode) {
+      banner.classList.add("hidden");
+      section.classList.add("hidden");
+      return;
+    }
+
+    section.classList.remove("hidden");
+    const fee = getModeFee(mode, pkg);
+    banner.classList.remove("hidden");
+    banner.textContent = `${getModeDisplay(mode)} — ${getPackageLabel(pkg)} Fee: ₹${fee}`;
+    onTherapistSelected();
+  }
+
+  function onTherapistSelected() {
+    const sel = document.getElementById("nc-therapist");
+    const sideBox = document.getElementById("nc-therapist-side");
+    const slotsContainer = document.getElementById("nc-slots");
+
+    if (!sel.value) {
+      sideBox.classList.add("hidden");
+      sideBox.innerHTML = "";
+      slotsContainer.innerHTML = "";
+      selectedSlot = null;
+      return;
+    }
+
+    const opt = sel.options[sel.selectedIndex];
+    const t = getSelectedTherapist() || {};
+    const langs = (opt && opt.dataset.languages) || t.languages || t.Languages || "Not specified";
+    const exp = (opt && opt.dataset.experience) || t.experience || t.Experience || "Not specified";
+    const app = (opt && opt.dataset.approach) || t.approach || t.Approach || "Not specified";
+
+    sideBox.classList.remove("hidden");
+    sideBox.innerHTML = `
+      <strong>Languages:</strong> ${langs}<br>
+      <strong>Experience:</strong> ${exp}<br>
+      <strong>Approach:</strong> ${app}
+    `;
+    if (document.getElementById("nc-date").value) loadSlots("nc");
+  }
+
+  async function loadSlots(prefix) {
+    const date = document.getElementById(`${prefix}-date`).value;
+    const therapistEmail = prefix === "nc"
+      ? document.getElementById("nc-therapist").value
+      : existingClientData.therapistEmail;
+    const container = document.getElementById(`${prefix}-slots`);
+    if (!date || !therapistEmail) {
+      container.innerHTML = "";
+      return;
+    }
+
+    container.innerHTML = "<p>Fetching available slots for this therapist on selected date...</p>";
+    selectedSlot = null;
+
+    let slots = [];
+    try {
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=getSlots&therapistEmail=${encodeURIComponent(therapistEmail)}&date=${date}`);
+      const raw = await res.json();
+      if (Array.isArray(raw)) {
+        slots = raw;
+      } else if (raw && raw.error) {
+        console.warn("Calendar lookup note:", raw.error);
+      }
+    } catch (err) {
+      console.error("Slot fetch error:", err);
+    }
+
+    if (!slots.length && CONFIG.TEST_MODE) {
+      const sampleHours = ["10:00", "11:30", "15:00", "17:00"];
+      sampleHours.forEach(tStr => {
+        const start = new Date(`${date}T${tStr}:00+05:30`);
+        const end = new Date(start.getTime() + 60 * 60000);
+        const hr = Number(tStr.split(":")[0]);
+        const min = tStr.split(":")[1];
+        const ampm = hr >= 12 ? "PM" : "AM";
+        const hr12 = String(hr % 12 || 12).padStart(2, "0");
+        slots.push({
+          startISO: start.toISOString(),
+          endISO: end.toISOString(),
+          label: `${hr12}:${min} ${ampm} IST (Test)`
+        });
+      });
+    }
+
+    if (!slots.length) {
+      container.innerHTML = "<p>No available slots listed by this therapist on this date. Please choose another date.</p>";
+      return;
+    }
+
+    container.innerHTML = "<label class='field-label'>Available IST Time Slots (Select One):</label>";
+    slots.forEach(s => {
+      const btn = document.createElement("span");
+      btn.className = "slot-btn";
+      btn.textContent = s.label;
+      btn.onclick = () => {
+        document.querySelectorAll(`#${prefix}-slots .slot-btn`).forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedSlot = s;
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function goToNewPage3() {
+    const mode = document.getElementById("nc-mode").value;
+    if (!mode) return alert("Please select Online or Offline mode.");
+    const t = getSelectedTherapist();
+    if (!t) return alert("Please select a therapist.");
+    if (!selectedSlot) return alert("Please select an available IST time slot.");
+    const pkg = document.getElementById("nc-package").value;
+    const amount = getModeFee(mode, pkg);
+    document.getElementById("nc-summary").innerHTML = `
+      <strong>Therapist:</strong> ${t.name}<br>
+      <strong>Mode:</strong> ${getModeDisplay(mode)}<br>
+      <strong>Package:</strong> ${getPackageLabel(pkg)}<br>
+      <strong>Time:</strong> ${document.getElementById("nc-date").value} at ${selectedSlot.label}<br>
+      <strong>Total Payable:</strong> ₹${amount}
+    `;
+    showView("view-new-p3");
+  }
+
+  async function finalizeNewBooking(paymentId) {
+    const t = getSelectedTherapist();
+    const pkg = document.getElementById("nc-package").value;
+    const mode = document.getElementById("nc-mode").value;
+    const amount = getModeFee(mode, pkg);
+    const isChild = document.getElementById("nc-client-type").value === "Child";
+
+    const clientName = isChild ? document.getElementById("c-child-name").value.trim() : document.getElementById("nc-name").value.trim();
+    const clientEmail = isChild ? document.getElementById("c-email").value.trim() : document.getElementById("nc-email").value.trim();
+    const clientPhone = isChild ? document.getElementById("c-phone").value.trim() : document.getElementById("nc-phone").value.trim();
+    const signature = document.getElementById("nc-signature").value.trim();
+    const consentTime = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+    const bookingPayload = {
+      action: "confirmNewBooking",
+      clientType: isChild ? "Child" : "Adult",
+      name: clientName,
+      email: clientEmail,
+      phone: clientPhone,
+      therapistName: t.name,
+      therapistEmail: t.email,
+      mode,
+      packageType: pkg,
+      amountPaid: amount,
+      paymentId: paymentId,
+      slotStartISO: selectedSlot.startISO,
+      slotEndISO: selectedSlot.endISO,
+      details: isChild ? {
+        dob: document.getElementById("c-dob").value,
+        childAge: document.getElementById("c-child-age").value,
+        gender: document.getElementById("c-gender").value,
+        grade: document.getElementById("c-grade").value,
+        parentName: document.getElementById("c-parent-name").value.trim(),
+        address: document.getElementById("c-address").value.trim(),
+        priorTherapy: document.getElementById("c-prior-therapy").value,
+        issue: document.getElementById("c-issue").value.trim(),
+        signature: signature,
+        consentAcceptedAtIST: consentTime
+      } : {
+        dob: document.getElementById("nc-dob").value,
+        age: document.getElementById("nc-age").value,
+        gender: document.getElementById("nc-gender").value,
+        maritalStatus: document.getElementById("nc-marital").value,
+        address: document.getElementById("nc-address").value.trim(),
+        emergencyName: document.getElementById("nc-emergency-name").value.trim(),
+        emergencyPhone: document.getElementById("nc-emergency-phone").value.trim(),
+        emergencyRelation: document.getElementById("nc-emergency-rel").value.trim(),
+        priorTherapy: document.getElementById("nc-prior-therapy").value,
+        issue: document.getElementById("nc-issue").value.trim(),
+        signature: signature,
+        consentAcceptedAtIST: consentTime
+      }
+    };
+
+    const confirmRes = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(bookingPayload)
+    });
+    const result = await confirmRes.json();
+    document.getElementById("receipt-details").innerHTML = `
+      <strong>Client ID (Save for future bookings):</strong> ${result.clientId}<br>
+      <strong>Booking ID:</strong> ${result.bookingId}<br>
+      <strong>Mode:</strong> ${getModeDisplay(mode)}<br>
+      <strong>Session Time:</strong> ${result.istTime}<br>
+      A Google Calendar invite and Meet link (if Online) have been sent to <strong>${clientEmail}</strong>.
+    `;
+    showView("view-receipt");
+  }
+
+  async function payAndBookNew() {
+    if (CONFIG.TEST_MODE) {
+      await finalizeNewBooking("TEST_PAY_" + Date.now());
+      return;
+    }
+
+    const t = getSelectedTherapist();
+    const pkg = document.getElementById("nc-package").value;
+    const mode = document.getElementById("nc-mode").value;
+    const amount = getModeFee(mode, pkg);
+    const isChild = document.getElementById("nc-client-type").value === "Child";
+    const clientName = isChild ? document.getElementById("c-child-name").value : document.getElementById("nc-name").value;
+    const clientEmail = isChild ? document.getElementById("c-email").value : document.getElementById("nc-email").value;
+    const clientPhone = isChild ? document.getElementById("c-phone").value : document.getElementById("nc-phone").value;
+
+    const orderRes = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "createOrder", amount })
+    });
+    const order = await orderRes.json();
+
+    const rzp = new Razorpay({
+      key: CONFIG.RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: "INR",
+      name: "Swasthyas",
+      description: `${t.name} - ${mode} (${getPackageLabel(pkg)})`,
+      order_id: order.id,
+      prefill: { name: clientName, email: clientEmail, contact: clientPhone },
+      handler: async function (response) {
+        await finalizeNewBooking(response.razorpay_payment_id);
+      }
+    });
+    rzp.open();
+  }
+
+  async function lookupExistingClient() {
+    const clientId = document.getElementById("ex-client-id").value.trim();
+    const phone = document.getElementById("ex-phone").value.trim();
+    if (!clientId || !phone) return alert("Enter both Client ID and Phone.");
+
+    const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=lookupClient&clientId=${encodeURIComponent(clientId)}&phone=${encodeURIComponent(phone)}`);
+    const data = await res.json();
+    if (!data.found) return alert("No matching record found. Please check your Client ID and Phone.");
+
+    existingClientData = data;
+    if (data.config) clinicConfig = data.config;
+
+    document.getElementById("ex-name-display").textContent = data.name;
+    document.getElementById("ex-profile-card").innerHTML = `
+      <strong>Client ID:</strong> ${data.clientId}<br>
+      <strong>Therapist:</strong> ${data.therapistName}<br>
+      <strong>Last Session:</strong> ${data.latestSessionTime} (${getModeDisplay(data.mode)})<br>
+      <strong>Package Credits Remaining:</strong> ${data.sessionsRemaining}
+    `;
+    const creditOpt = document.getElementById("opt-use-credit");
+    creditOpt.disabled = data.sessionsRemaining <= 0;
+
+    const actionSel = document.getElementById("ex-action");
+    if (preferredExistingAction === "reschedule") {
+      actionSel.value = "reschedule";
+    } else {
+      actionSel.value = data.sessionsRemaining > 0 ? "next-credit" : "buy-single";
+    }
+
+    toggleExistingOptions();
+    showView("view-existing-dash");
+  }
+
+  function getExistingSelectedPkg(action) {
+    if (action === "buy-10pack") return "10-pack";
+    if (action === "buy-5pack") return "5-pack";
+    return "single";
+  }
+
+  function toggleExistingOptions() {
+    const action = document.getElementById("ex-action").value;
+    const needsPayment = action === "buy-single" || action === "buy-5pack" || action === "buy-10pack";
+    document.getElementById("ex-mode-wrap").classList.toggle("hidden", !needsPayment);
+    if (needsPayment) updateExistingFeeBanner();
+  }
+
+  function updateExistingFeeBanner() {
+    const action = document.getElementById("ex-action").value;
+    const mode = document.getElementById("ex-mode").value;
+    const pkg = getExistingSelectedPkg(action);
+    const fee = getModeFee(mode, pkg);
+    document.getElementById("ex-fee-banner").textContent =
+      `${getModeDisplay(mode)} — ${getPackageLabel(pkg)} Fee: ₹${fee}`;
+  }
+
+  async function finalizeExistingPaidBooking(mode, pkg, amount, paymentId) {
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "bookExistingSession",
+        usePackageCredit: false,
+        packageType: pkg,
+        amountPaid: amount,
+        paymentId: paymentId,
+        clientId: existingClientData.clientId,
+        clientType: existingClientData.clientType,
+        name: existingClientData.name,
+        email: existingClientData.email,
+        phone: existingClientData.phone,
+        therapistName: existingClientData.therapistName,
+        therapistEmail: existingClientData.therapistEmail,
+        mode,
+        slotStartISO: selectedSlot.startISO,
+        slotEndISO: selectedSlot.endISO
+      })
+    });
+    const result = await res.json();
+    document.getElementById("receipt-details").innerHTML = `
+      <strong>New Session Confirmed!</strong><br>
+      Mode: ${getModeDisplay(mode)}<br>
+      Time: ${result.istTime}<br>
+      Remaining Package Credits: ${result.sessionsRemaining}
+    `;
+    showView("view-receipt");
+  }
+
+  async function processExistingBooking() {
+    if (!selectedSlot) return alert("Please select a new IST time slot.");
+    const action = document.getElementById("ex-action").value;
+
+    if (action === "reschedule") {
+      const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "rescheduleBooking",
+          bookingId: existingClientData.latestBookingId,
+          oldEventId: existingClientData.latestEventId,
+          clientId: existingClientData.clientId,
+          name: existingClientData.name,
+          email: existingClientData.email,
+          phone: existingClientData.phone,
+          therapistEmail: existingClientData.therapistEmail,
+          mode: existingClientData.mode,
+          slotStartISO: selectedSlot.startISO,
+          slotEndISO: selectedSlot.endISO
+        })
+      });
+      const result = await res.json();
+      document.getElementById("receipt-details").innerHTML = `<strong>Rescheduled Successfully!</strong><br>New Time: ${result.istTime}`;
+      showView("view-receipt");
+      return;
+    }
+
+    if (action === "next-credit") {
+      const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "bookExistingSession",
+          usePackageCredit: true,
+          clientId: existingClientData.clientId,
+          clientType: existingClientData.clientType,
+          name: existingClientData.name,
+          email: existingClientData.email,
+          phone: existingClientData.phone,
+          therapistName: existingClientData.therapistName,
+          therapistEmail: existingClientData.therapistEmail,
+          mode: existingClientData.mode,
+          slotStartISO: selectedSlot.startISO,
+          slotEndISO: selectedSlot.endISO
+        })
+      });
+      const result = await res.json();
+      document.getElementById("receipt-details").innerHTML = `
+        <strong>Next Package Session Booked!</strong><br>
+        Time: ${result.istTime}<br>
+        Remaining Package Credits: ${result.sessionsRemaining}
+      `;
+      showView("view-receipt");
+      return;
+    }
+
+    const mode = document.getElementById("ex-mode").value;
+    const pkg = getExistingSelectedPkg(action);
+    const amount = getModeFee(mode, pkg);
+
+    if (CONFIG.TEST_MODE) {
+      await finalizeExistingPaidBooking(mode, pkg, amount, "TEST_PAY_" + Date.now());
+      return;
+    }
+
+    const orderRes = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "createOrder", amount })
+    });
+    const order = await orderRes.json();
+
+    const rzp = new Razorpay({
+      key: CONFIG.RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: "INR",
+      name: "Swasthyas",
+      order_id: order.id,
+      prefill: { name: existingClientData.name, email: existingClientData.email, contact: existingClientData.phone },
+      handler: async function (response) {
+        await finalizeExistingPaidBooking(mode, pkg, amount, response.razorpay_payment_id);
+      }
+    });
+    rzp.open();
+  }
+
+  function formatIntakeSummary(clientType, d) {
+    d = d || {};
+    const common = `DOB: ${d.dob || "-"} | Gender: ${d.gender || "-"} | Prior Therapy: ${d.priorTherapy || "-"} | Address: ${d.address || "-"}`;
+    if (clientType === "Child") {
+      return `${common} | Child Age: ${d.childAge || "-"}, Grade: ${d.grade || "-"}, Parent: ${d.parentName || "-"} | Concerns: ${d.issue || "-"}`;
+    }
+    const emerg = d.emergencyName
+      ? `${d.emergencyName} (${d.emergencyRelation || "-"}) - ${d.emergencyPhone || "-"}`
+      : (d.emergency || "-");
+    return `${common} | Age: ${d.age || "-"} | Marital: ${d.maritalStatus || "-"} | Emergency: ${emerg} | Concerns: ${d.issue || "-"}`;
+  }
+
+  /* THERAPIST PORTAL FUNCTIONS */
+  async function loginTherapist() {
+    const email = document.getElementById("th-email").value.trim();
+    const pin = document.getElementById("th-pin").value.trim();
+    if (!email || !pin) return alert("Please enter both email and PIN.");
+
+    const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=therapistLogin&email=${encodeURIComponent(email)}&pin=${encodeURIComponent(pin)}`);
+    const data = await res.json();
+    if (!data.authenticated) return alert("Invalid therapist email or PIN.");
+
+    loggedInTherapist = data;
+    document.getElementById("th-name-display").textContent = data.therapistName;
+    document.getElementById("th-meta-card").innerHTML = `
+      <strong>Email:</strong> ${data.therapistEmail}<br>
+      <strong>Languages:</strong> ${data.languages || "N/A"} | <strong>Experience:</strong> ${data.experience || "N/A"}<br>
+      <strong>Approach:</strong> ${data.approach || "N/A"}
+    `;
+
+    const list = document.getElementById("th-bookings-list");
+    if (!data.bookings.length) {
+      list.innerHTML = "<p>No client bookings assigned yet.</p>";
+    } else {
+      list.innerHTML = data.bookings.map(b => `
+        <div class="booking-item">
+          <strong>${b.sessionTimeIST}</strong> — <strong>${b.clientName}</strong> (${b.clientType}) [${b.clientId}]<br>
+          <strong>Mode:</strong> ${getModeDisplay(b.mode)} | <strong>Package:</strong> ${b.packageType} (Credits Left: ${b.sessionsRemaining}) | <strong>Status:</strong> ${b.status}<br>
+          <strong>Phone:</strong> ${b.clientPhone} | <strong>Email:</strong> ${b.clientEmail}<br>
+          <strong>Intake Details:</strong> ${formatIntakeSummary(b.clientType, b.details)}
+        </div>
+      `).join("");
+    }
+    showView("view-therapist-dash");
+  }
+
+  async function publishTherapistAvailability() {
+    const date = document.getElementById("th-avail-date").value;
+    const startTime = document.getElementById("th-avail-start").value;
+    const endTime = document.getElementById("th-avail-end").value;
+    if (!date || !startTime || !endTime) return alert("Select date, start time, and end time.");
+
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "addTherapistAvailability",
+        therapistEmail: loggedInTherapist.therapistEmail,
+        date,
+        startTime,
+        endTime
+      })
+    });
+    const result = await res.json();
+    if (result.error) return alert("Error: " + result.error);
+    alert(`Availability published for ${date} (${startTime} - ${endTime} IST). Clients can now book these slots!`);
+  }
+
+  /* ADMIN PORTAL FUNCTIONS */
+  async function loginAdmin() {
+    const email = document.getElementById("adm-email").value.trim();
+    const pin = document.getElementById("adm-pin").value.trim();
+    if (!email || !pin) return alert("Enter Admin Email and PIN.");
+
+    const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=adminLogin&email=${encodeURIComponent(email)}&pin=${encodeURIComponent(pin)}`);
+    const data = await res.json();
+    if (!data.authenticated) return alert("Invalid Admin credentials.");
+
+    adminData = data;
+    renderAdminDashboard();
+    showView("view-admin-dash");
+  }
+
+  function renderAdminDashboard() {
+    const totalRevenue = adminData.bookings.reduce((sum, b) => sum + (Number(b.amountPaid) || 0), 0);
+    document.getElementById("adm-stats").innerHTML = `
+      <div class="stat-box"><strong>${adminData.therapists.length}</strong>Therapists</div>
+      <div class="stat-box"><strong>${adminData.bookings.length}</strong>Total Bookings</div>
+      <div class="stat-box"><strong>₹${totalRevenue}</strong>Total Collected</div>
+    `;
+    document.getElementById("adm-sheet-link").href = adminData.sheetUrl;
+    const c = adminData.config;
+    document.getElementById("adm-pricing-info").innerHTML =
+      `Online: ₹${c.onlineSingleFee} (1) / ₹${c.online5PackFee} (5) / ₹${c.online10PackFee} (10)<br>` +
+      `Offline: ₹${c.offlineSingleFee} (1) / ₹${c.offline5PackFee} (5) / ₹${c.offline10PackFee} (10)`;
+
+    renderAdminBookings();
+    renderAdminTherapists();
+  }
+
+  function switchAdminTab(tabId) {
+    ["adm-tab-sessions", "adm-tab-therapists", "adm-tab-docs"].forEach(id => {
+      document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    });
+  }
+
+  function renderAdminBookings() {
+    const q = (document.getElementById("adm-search").value || "").toLowerCase();
+    const filtered = adminData.bookings.filter(b =>
+      JSON.stringify(b).toLowerCase().includes(q)
+    );
+    const list = document.getElementById("adm-bookings-list");
+    if (!filtered.length) {
+      list.innerHTML = "<p>No matching client records found.</p>";
+      return;
+    }
+    const statuses = ["Confirmed", "Rescheduled", "Completed", "Cancelled", "No-Show"];
+    list.innerHTML = filtered.map(b => {
+      const d = b.details || {};
+      const optionsHtml = statuses.map(s =>
+        `<option value="${s}" ${b.status === s ? "selected" : ""}>${s}</option>`
+      ).join("");
+      const sigLog = d.signature ? ` | Signed: "${d.signature}"` : "";
+      const timeLog = d.consentAcceptedAtIST ? ` (${d.consentAcceptedAtIST})` : "";
+
+      return `
+        <div class="booking-item">
+          <strong>${b.sessionTimeIST}</strong> — <strong>${b.clientName}</strong> (${b.clientType}) [${b.clientId} / ${b.bookingId}]<br>
+          <strong>Therapist:</strong> ${b.therapistName} (${b.therapistEmail})<br>
+          <strong>Mode:</strong> ${getModeDisplay(b.mode)} | <strong>Package:</strong> ${b.packageType}<br>
+          <strong>Paid:</strong> ₹${b.amountPaid} (Payment ID: ${b.paymentId || "-"})<br>
+          <strong>Contact:</strong> ${b.clientPhone} | ${b.clientEmail}<br>
+          <strong>Intake & Consent Log:</strong> ${formatIntakeSummary(b.clientType, d)}${sigLog}${timeLog}<br>
+          <div style="margin-top:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f1f5f9; padding:8px 10px; border-radius:6px;">
+            <div>
+              <strong>Status:</strong>
+              <select style="width:auto; margin:0 0 0 4px; padding:5px 8px;" onchange="changeAdminBookingStatus('${b.bookingId}', this.value)">
+                ${optionsHtml}
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong>Credits Left:</strong>
+              <input type="number" id="cred-${b.bookingId}" min="0" max="50" value="${b.sessionsRemaining}" style="width:65px; margin:0; padding:5px 8px;" />
+              <button type="button" class="sm outline" onclick="saveAdminBookingCredits('${b.bookingId}')">Save</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+    async function changeAdminBookingStatus(bookingId, newStatus) {
+      if (newStatus === "Cancelled" && !confirm("Mark this booking as Cancelled and remove it from the therapist's Google Calendar?")) {
+        renderAdminBookings();
+        return;
+      }
+      const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateBookingStatus",
+          bookingId: bookingId,
+          status: newStatus
+        })
+      });
+      const result = await res.json();
+      if (result.success) {
+        const target = adminData.bookings.find(b => b.bookingId === bookingId);
+        if (target) target.status = newStatus;
+      } else {
+        alert("Failed to update status: " + (result.error || "Unknown error"));
+      }
+    }
+
+    async function saveAdminBookingCredits(bookingId) {
+      const input = document.getElementById(`cred-${bookingId}`);
+      const newVal = Math.max(0, Number(input.value) || 0);
+      const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "updateBookingCredits",
+          bookingId: bookingId,
+          sessionsRemaining: newVal
+        })
+      });
+      const result = await res.json();
+      if (result.success) {
+        const target = adminData.bookings.find(b => b.bookingId === bookingId);
+        if (target) target.sessionsRemaining = newVal;
+        alert(`Updated remaining credits to ${newVal} for ${bookingId}.`);
+      } else {
+        alert("Failed to update credits: " + (result.error || "Unknown error"));
+      }
+    }
+
+    function renderAdminTherapists() {
+      const list = document.getElementById("adm-therapists-list");
+      list.innerHTML = "";
+      if (!adminData.therapists.length) {
+        list.innerHTML = "<p>No therapists registered yet.</p>";
+        return;
+      }
+      adminData.therapists.forEach(t => {
+        const card = document.createElement("div");
+        card.className = "booking-item";
+
+        const info = document.createElement("div");
+        info.innerHTML = [
+          `<strong>${t.name}</strong> (${t.email}) — PIN: ${t.pin}`,
+          `<strong>Languages:</strong> ${t.languages} | <strong>Experience:</strong> ${t.experience}`,
+          `<strong>Approach:</strong> ${t.approach}`
+        ].join("<br>");
+
+        const actions = document.createElement("div");
+        actions.style.marginTop = "8px";
+        actions.style.display = "flex";
+        actions.style.gap = "8px";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "sm outline";
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => prefillEditTherapist(t);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "danger";
+        removeBtn.textContent = "Remove";
+        removeBtn.onclick = () => removeAdminTherapist(t.email);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(removeBtn);
+        card.appendChild(info);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+    }
+
+    function prefillEditTherapist(t) {
+      document.getElementById("adm-t-name").value = t.name;
+      document.getElementById("adm-t-email").value = t.email;
+      document.getElementById("adm-t-lang").value = t.languages;
+      document.getElementById("adm-t-exp").value = t.experience;
+      document.getElementById("adm-t-app").value = t.approach;
+      document.getElementById("adm-t-pin").value = t.pin;
+    }
+
+    async function saveAdminTherapist() {
+      const payload = {
+        action: "saveTherapist",
+        name: document.getElementById("adm-t-name").value.trim(),
+        email: document.getElementById("adm-t-email").value.trim(),
+        languages: document.getElementById("adm-t-lang").value.trim(),
+        experience: document.getElementById("adm-t-exp").value.trim(),
+        approach: document.getElementById("adm-t-app").value.trim(),
+        pin: document.getElementById("adm-t-pin").value.trim()
+      };
+      if (!payload.name || !payload.email || !payload.pin) {
+        return alert("Name, Email, and PIN are required.");
+      }
+      await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      alert("Therapist saved!");
+      loginAdmin();
+    }
+
+    async function removeAdminTherapist(email) {
+      if (!confirm(`Remove therapist ${email}?`)) return;
+      await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "deleteTherapist", email })
+      });
+      loginAdmin();
+    }
+  </script>
+</body>
+</html>
